@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catan vs. a self-play net</title>
+<style>
+  :root {
+    --ink: #1c1c1c;
+    --muted: #5b5b5b;
+    --rule: #cfcac2;
+    --bg: #faf8f4;
+    --accent: #7a3b2e;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 4.5rem 1.5rem 5rem;
+  }
+  h1 {
+    font-size: 1.65rem;
+    font-weight: 600;
+    margin: 0 0 0.3rem;
+    letter-spacing: -0.01em;
+  }
+  .byline {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin: 0 0 2.2rem;
+  }
+  .byline a { color: var(--muted); }
+  p { margin: 0 0 1.05rem; }
+  h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 2.2rem 0 0.7rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+  ul { margin: 0 0 1.05rem; padding-left: 1.3rem; }
+  li { margin-bottom: 0.35rem; }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: #f0ece3;
+    padding: 0.05em 0.35em;
+    border-radius: 2px;
+  }
+  a { color: var(--accent); }
+  a:hover { color: var(--ink); }
+
+  .cta {
+    display: inline-block;
+    margin: 0.4rem 0 0.2rem;
+    padding: 0.6rem 1.3rem;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+  }
+  .cta:hover { background: var(--ink); color: var(--bg); }
+
+  .fine {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e7e2d8;
+      --muted: #a29c8f;
+      --rule: #3a362f;
+      --bg: #1a1815;
+      --accent: #d99a80;
+    }
+    code { background: #262319; }
+    .cta:hover { color: var(--bg); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Catan vs. a self-play net</h1>
+  <p class="byline">a small AI/games research project</p>
+
+  <p>
+    This is a 1v1 Catan bot trained from scratch by self-play: no human
+    games, no opening book, no heuristics. It learned to play entirely by
+    playing itself, using a AlphaZero-style search and a neural
+    network value/policy head.
+  </p>
+
+  <p>
+    Self-play has a blind spot: certain human strategies, particularly
+    getting plowed, never show up in the bot's own games, so it never 
+    learned to recognize or defend against them. Recording games against 
+    real opponents is how that gap gets closed.
+  </p>
+
+  <h2>Play a game</h2>
+  <p>
+    Standard rules, first to 15 victory points, 1v1 against the bot. A
+    game usually runs 20&ndash;40 minutes. You'll be assigned a random
+    board and a random seat.
+  </p>
+  <a class="cta" href="https://catan.tail78aa77.ts.net:8443/play">Play the bot &rarr;</a>
+
+  <h2>What gets recorded</h2>
+  <p>
+    Every finished game is saved as a move list and a board seed &mdash;
+    nothing else. No account, no name, no IP address, nothing that
+    identifies you. The record is used to train and evaluate the bot, and
+    aggregate results may appear in future write-ups. There's a short
+    consent notice on the play page before your first game.
+  </p>
+
+  <h2>Notes for strong players</h2>
+  <p>
+    For context on where it currently stands: it beats a standard
+    alpha-beta search bot around 80% of the time. I'm an average
+    Platinum-level player myself and still lose to it something like
+    20&ndash;30% of the time &mdash; so it's not completely incompetent,
+    but could be a lot better.
+  </p>
+  <ul>
+    <li>Games where you beat the bot are the most useful &mdash; so just
+    play normally and try to crush the bot. </li>
+    <li>The bot runs a fixed, modest search budget per move &mdash; kept
+      deliberately low to match how it's evaluated and to keep turns
+      quick when several people are playing at once. Giving it a much
+      bigger budget makes it play somewhat better in general, but doesn't 
+      fix the specific weakness this project is trying to find. </li>
+  </ul>
+  
+  <h2>What is the purpose?</h2>
+  <p>
+    After surveying the field, it was surprising to me that there does not
+    exist a particularly strong bot to play 1v1 Catan, despite the game 
+    having a Nash Equilibrium. I wanted to apply contemporary RL techniques 
+    with GPU training to give this a serious attempt. Further down the road,
+    I would like to take the 1v1 bot as a baseline to start training the 4
+    player bot; however, that is much harder due to the lack of an equilibrium.
+  </p>
+
+  <p>
+    Ultimately, I would like to create an engine, which is able to analyze 
+    your games and be able to tell you your accuracy, where you blundered,
+    how much of that game was skill vs. luck, etc. This would provide a 
+    programmatic way to detect king-making as well. 
+  </p>
+  <p>
+    I would not open source the bot without discussion with Colonist.io 
+    devs to ensure fair play. My background is more in chess, which 
+    historically has had an explosion in popularity with the advent of 
+    computer analyses, and I would love to see the same for Catan. 
+  </p>
+  <footer>
+    Questions or feedback: reach out to the project owner directly.
+  </footer>
+  
+</div>
+</body>
+</html>
